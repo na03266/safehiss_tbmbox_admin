@@ -1,0 +1,17 @@
+export const FORM_FIELD_TYPES = {
+	INPUT_TEXT: 'inputText',
+	INPUT_ADDRESS: 'inputAddress',
+	INPUT_PHONE: 'inputPhone',
+	INPUT_SELECT: 'inputSelect',
+	INPUT_SELECT_AI: 'inputSelectAI',
+	PASSWORD_RESET: 'passwordReset',
+	INPUT_CHECKBOX: 'inputCheckbox',
+	INPUT_TEXT_AI: 'inputTextAI',
+	INPUT_TAG: 'inputTag',
+	EDITOR: 'editor',
+	READONLY_TEXT: 'readonlyText',
+	READONLY_TAG: 'readonlyTag',
+	READONLY_CHECKLIST: 'readonlyCheckList',
+	IS_ACTIVATED: 'isActivated',
+	IS_CABINET: 'isCabinet',
+};
