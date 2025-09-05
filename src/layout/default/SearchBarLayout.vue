@@ -9,7 +9,10 @@ import { dateFormat } from '@/utils/date';
 
 const selectedKey = ref('');
 const selectedValue = ref('');
-const selectedDate = ref([new Date(), new Date()]);
+const selectedDate = ref([
+		new Date(new Date().setMonth(new Date().getMonth() - 1)),
+		new Date()
+	]);
 const route = useRoute();
 const router = useRouter();
 const searchOptions = reactive(searchOptionsRaw);
@@ -26,7 +29,7 @@ const filter = computed(() => {
 
 	if (path.startsWith('/company') || path.startsWith('/user')) {
 		return true;
-	} else if (path.startsWith('/history')) {
+	} else if (path.startsWith('/history/tbm') || path.startsWith('/history/check')) {
 		return false;
 	} else {
 		return null;
@@ -64,37 +67,33 @@ const seletedKeyOptions = computed(() => {
 	}
 });
 
-	onMounted(() => {
-		const { key, value, startDate, endDate } = route.query;
+onMounted(() => {
+	const { key, value, startDate, endDate } = route.query;
 
-		if (key) selectedKey.value = String(key);
-		if (value) selectedValue.value = String(value);
+	if (key) selectedKey.value = String(key);
+	if (value) selectedValue.value = String(value);
 
-		ensureDateQueryOnce();
+	if (filter.value === false && startDate && endDate) {
+		selectedDate.value = [
+			new Date(String(startDate)),
+			new Date(String(endDate)),
+		];
+	} else {
+		// 1달 전부터 현재까지의 기간으로 초기화
+		const today = new Date();
+		const oneMonthAgo = new Date(today);
+		oneMonthAgo.setMonth(today.getMonth() - 1);
 
-		if (filter.value === false && startDate && endDate) {
-			selectedDate.value = [
-				new Date(String(startDate)),
-				new Date(String(endDate)),
-			];
-		} else if (filter.value === false && (!startDate || !endDate)) {
-			// Default calendar display to last 30 days
-			const now = new Date();
-			const start = new Date(now);
-			start.setDate(now.getDate() - 30);
-			selectedDate.value = [start, now];
-		}
-	});
+		selectedDate.value = [oneMonthAgo, today];
+	}
+
+	ensureDateQueryOnce();
+});
 watch(
 	() => [route.query.startDate, route.query.endDate, filter.value],
 	() => {
-		ensureDateQueryOnce();
-		// Sync calendar display with query when on history pages
-		if (filter.value === false && route.query.startDate && route.query.endDate) {
-			selectedDate.value = [
-				new Date(String(route.query.startDate)),
-				new Date(String(route.query.endDate)),
-			];
+		if (filter.value === false) {
+			ensureDateQueryOnce();
 		}
 	},
 	{ immediate: false },
@@ -119,7 +118,6 @@ function onSearch() {
 	};
 
 	if (filter.value === false) {
-		// Keep query as date-only; the views will normalize to 00:00 ~ 23:59
 		nextQuery.startDate = dateFormat(selectedDate.value[0]);
 		nextQuery.endDate = dateFormat(selectedDate.value[1]);
 	} else {
@@ -135,26 +133,31 @@ function onSearch() {
 	router.replace({ path: route.path, query: nextQuery });
 }
 
-	function ensureDateQueryOnce() {
-		if (filter.value !== false) return;
-		const { startDate, endDate } = route.query;
-		if (startDate && endDate) return;
+function ensureDateQueryOnce() {
+	if (filter.value !== false) return;
+	const { startDate, endDate } = route.query;
+	if (startDate && endDate) return;
 
-		const now = new Date();
-		const start = new Date(now);
-		start.setDate(now.getDate() - 30);
-		const s = dateFormat(start);
-		const e = dateFormat(now);
+	const today = new Date();
+	const oneMonthAgo = new Date(today);
+	oneMonthAgo.setMonth(today.getMonth() - 1);
+
+	const start = dateFormat(oneMonthAgo);
+	const end = dateFormat(today);
+
+	// 기존 쿼리에 startDate나 endDate가 있는 경우 새로 설정하지 않음
+	if (!route.query.startDate && !route.query.endDate) {
 		router.replace({
 			path: route.path,
 			query: {
 				...route.query,
-				startDate: s,
-				endDate: e,
+				startDate: start,
+				endDate: end,
 				page: route.query.page ?? 1,
 			},
 		});
 	}
+}
 </script>
 
 <template>

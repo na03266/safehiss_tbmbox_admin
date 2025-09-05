@@ -132,9 +132,7 @@ onMounted(async () => {
 	const q = route.query || {};
 	const now = new Date();
 	const toYMD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-	const thirtyDaysAgo = new Date(now);
-	thirtyDaysAgo.setDate(now.getDate() - 30);
-	const startDate = q.startDate || `${toYMD(thirtyDaysAgo)} 00:00`;
+	const startDate = q.startDate || `${toYMD(now)} 00:00`;
 	const endDate = q.endDate || `${toYMD(now)} 23:59`;
 
 	if (!q.page || !q.startDate || !q.endDate) {

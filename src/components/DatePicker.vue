@@ -10,13 +10,12 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'date-update']);
 
-const toDate = v => (v instanceof Date ? v : v ? new Date(v) : v);
-const internalValue = ref((props.modelValue ?? []).map(toDate));
+const internalValue = ref(props.modelValue ?? []);
 
 watch(
 	() => props.modelValue,
 	v => {
-		internalValue.value = (v ?? []).map(toDate);
+		internalValue.value = v ?? [];
 	},
 	{ immediate: true },
 );
@@ -25,6 +24,7 @@ watch(internalValue, v => {
 	emit('update:modelValue', v);
 	emit('date-update', v);
 });
+// 날짜 범위 표시 형식을 수정해야 함
 </script>
 
 <template>
@@ -40,7 +40,7 @@ watch(internalValue, v => {
 		:min-date="new Date(2020, 0, 1)"
 		:max-date="new Date()"
 		format="yyyy-MM-dd"
-		preview-format="yyyy.MM.dd ~ yyyy.MM.dd"
+		preview-format="yyyy.MM.dd"
 		@update:model-value="val => emit('date-update', val)"
 	/>
 </template>

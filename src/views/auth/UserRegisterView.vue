@@ -95,13 +95,17 @@ async function onSubmit() {
 				Authorization: basicToken,
 			},
 		});
-		if (isErrorCode(res.statusCode)) {
-			triggerToast('회원 등록 중 오류가 발생했습니다', 'danger');
-			return;
-		}
+    console.log(res);
+    console.log(res.statusCode);
+    console.log(isErrorCode(res.statusCode));
+		// if (isErrorCode(res.statusCode)) {
+		// 	triggerToast('회원 등록 중 오류가 발생했습니다', 'danger');
+		// 	return;
+		// }
 		triggerToast('회원 등록이 완료되었습니다.', 'success');
-		router.push({ name: 'auth/login' });
+		router.push({name: 'login'});
 	} catch (e) {
+    console.log(e);
 		triggerToast('회원 등록 중 오류가 발생했습니다', 'danger');
 	}
 }
